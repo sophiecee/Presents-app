@@ -1900,6 +1900,12 @@ function App() {
   const threshold = Number(data.settings.retirement_threshold) || 3;
   const avoidList = lsGet(LS.avoid, []) || [];
   const meId = session ? session.user.id : "demo-user";
+  /* Groundwork for more than one family sharing this project. Every row is
+     stamped with the family it belongs to, and the policies scope reads to it.
+     With a single family this is invisible: the column defaults to yours. */
+  const familyId = (data.profile && data.profile.family_id) || null;
+  const familyIdRef = useRef(null);
+  familyIdRef.current = familyId;
 
   useEffect(() => {
     const sb = getClient();
@@ -1980,6 +1986,7 @@ function App() {
         retired_by_this: r.retiredNow,
         created_at: new Date().toISOString(),
         created_by: meId,
+        family_id: familyIdRef.current,
       };
       newReviews.push(review);
       jobs.push({ kind: "insert", table: "reviews", row: review });
@@ -2044,6 +2051,7 @@ function App() {
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
         created_by: meId,
+        family_id: familyId,
       };
       data.setSkills((ss) => ss.concat([row]));
       enqueue({ kind: "insert", table: "skills", row: row });
@@ -2098,6 +2106,7 @@ function App() {
       retired_at: alreadyAchieved ? now : null,
       created_at: now,
       updated_at: now,
+      family_id: familyIdRef.current,
     };
   }
 
@@ -2125,7 +2134,7 @@ function App() {
     if (error) throw error;
     const row = {
       id: uid(), skill_id: skill.id, kind: "photo", storage_path: path, url: null,
-      caption: caption || null, created_at: new Date().toISOString(), created_by: meId,
+      caption: caption || null, created_at: new Date().toISOString(), created_by: meId, family_id: familyId,
     };
     const { error: e2 } = await sb.from("media").insert(row);
     if (e2) throw e2;
@@ -2136,7 +2145,7 @@ function App() {
   async function saveLink(skill, url, caption) {
     const row = {
       id: uid(), skill_id: skill.id, kind: "video_link", storage_path: null, url: url,
-      caption: caption || null, created_at: new Date().toISOString(), created_by: meId,
+      caption: caption || null, created_at: new Date().toISOString(), created_by: meId, family_id: familyId,
     };
     data.setMedia((m) => m.concat([row]));
     enqueue({ kind: "insert", table: "media", row: row });
