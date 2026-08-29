@@ -85,6 +85,15 @@
   }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
+  <script>
+(function(){
+  document.querySelectorAll("link[rel*='icon']").forEach(function(l){l.remove();});
+  var l=document.createElement('link');
+  l.rel='icon';
+  l.href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='15' y='40' width='70' height='50' rx='4' fill='%23e0575b'/><rect x='10' y='25' width='80' height='18' rx='3' fill='%23c9484c'/><rect x='45' y='25' width='10' height='65' fill='%23f7d154'/><rect x='10' y='40' width='80' height='10' fill='%23f7d154'/><path d='M50 25 C40 5, 20 10, 30 25 Z' fill='%23c9484c'/><path d='M50 25 C60 5, 80 10, 70 25 Z' fill='%23c9484c'/></svg>";
+  document.head.appendChild(l);
+})();
+</script>
 </head>
 <body>
 <div id="boot" style="padding:28px 20px;font-size:15px;color:#6b5b76">
